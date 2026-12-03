@@ -35,6 +35,7 @@ function Dashboard({
   onPatientSelect,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
+  const [chartMode, setChartMode] = useState("snapshot");
 
   const currentUser = user || {
     name: "Clinic Staff",
@@ -114,10 +115,20 @@ function Dashboard({
     },
   ];
 
-  const maxStatValue = Math.max(
-    1,
-    ...stats.map((stat) => Number(stat.value) || 0),
-  );
+  const activityRows = [
+    {
+      title: "Today's visits",
+      value: todaysVisits.length,
+      description: "Assessments recorded today",
+      color: "bg-green-700",
+    },
+    {
+      title: "Other assessment records",
+      value: history.length - todaysVisits.length,
+      description: "Not included in today's visit total",
+      color: "bg-teal-600",
+    },
+  ];
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f8f7] font-sans text-gray-800 lg:flex-row">
@@ -368,7 +379,7 @@ function Dashboard({
                 return (
                   <div
                     key={stat.title}
-                    className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+                    className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
@@ -376,7 +387,7 @@ function Dashboard({
                           {stat.title}
                         </p>
 
-                        <p className="mt-3 text-4xl font-bold tracking-tight text-gray-950">
+                        <p className="mt-3 text-4xl font-bold tracking-tight text-slate-950 tabular-nums">
                           {stat.value}
                         </p>
                       </div>
@@ -399,70 +410,159 @@ function Dashboard({
             </div>
           </section>
 
-          <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-7">
-            <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <section
+            aria-labelledby="clinic-metrics-title"
+            className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6"
+          >
+            <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-green-700">
                   Visual report
                 </p>
 
-                <h2 className="text-xl font-bold text-gray-950">
+                <h2
+                  id="clinic-metrics-title"
+                  className="text-xl font-bold text-gray-950"
+                >
                   Clinic Metrics Chart
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2 text-xs text-gray-500">
-                <span className="h-2.5 w-2.5 rounded-full bg-green-700" />
-                Current totals
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <span className="inline-flex items-center gap-2 rounded-full border border-green-100 bg-green-50 px-3 py-1.5 text-xs font-medium text-green-900">
+                  <span className="h-2 w-2 rounded-full bg-green-700" />
+                  Current totals
+                </span>
+
+                <div
+                  role="group"
+                  aria-label="Clinic metrics chart view"
+                  className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1"
+                >
+                  {[
+                    ["snapshot", "Snapshot"],
+                    ["activity", "Activity share"],
+                  ].map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={chartMode === mode}
+                      onClick={() => setChartMode(mode)}
+                      className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                        chartMode === mode
+                          ? "bg-white text-green-900 shadow-xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
-            <div
-              role="img"
-              aria-label="Horizontal bar chart comparing total registered patients, today's visits, and recorded assessments"
-              className="space-y-7"
-            >
-              {stats.map((stat) => {
-                const value = Math.max(0, Number(stat.value) || 0);
-                const percentage = (value / maxStatValue) * 100;
+            {chartMode === "snapshot" ? (
+              <div
+                aria-label="Current clinic metric totals"
+                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+              >
+                {stats.map((stat) => {
+                  const Icon = stat.icon;
 
-                return (
-                  <div key={stat.title}>
-                    <div className="mb-2 flex items-center justify-between gap-4">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span
-                          className={`h-3 w-3 shrink-0 rounded-sm ${stat.accent}`}
-                        />
-
-                        <span className="truncate text-sm font-semibold text-gray-700">
+                  return (
+                    <article
+                      key={stat.title}
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-green-200 hover:bg-green-50/40"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-sm font-medium text-slate-600">
                           {stat.title}
+                        </p>
+                        <span
+                          className={`rounded-lg p-2 ${stat.iconStyle}`}
+                          aria-hidden="true"
+                        >
+                          <Icon size={18} strokeWidth={1.8} />
                         </span>
                       </div>
+                      <p className="mt-4 text-3xl font-bold tracking-tight text-slate-950 tabular-nums">
+                        {stat.value.toLocaleString()}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {stat.description}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                aria-label="Share of recorded assessments by date"
+                className="space-y-5"
+              >
+                <p className="text-sm text-slate-600">
+                  Daily activity is shown as a share of all recorded
+                  assessments, separately from registered patient totals.
+                </p>
 
-                      <span className="text-base font-bold tabular-nums text-gray-950">
-                        {value}
-                      </span>
-                    </div>
+                {activityRows.map((row) => {
+                  const percentage =
+                    history.length > 0
+                      ? (row.value / history.length) * 100
+                      : 0;
 
-                    <div className="h-4 overflow-hidden rounded-full bg-gray-100">
+                  return (
+                    <div
+                      key={row.title}
+                      title={`${row.value.toLocaleString()} of ${history.length.toLocaleString()} recorded assessments (${percentage.toFixed(1)}%)`}
+                      className="rounded-xl border border-slate-100 bg-white p-4 transition hover:border-green-200 hover:bg-green-50/30"
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-slate-800">
+                            {row.title}
+                          </p>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            {row.description}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-sm font-bold text-slate-950 tabular-nums">
+                            {row.value.toLocaleString()}
+                            <span className="ml-1 font-medium text-slate-500">
+                              ({percentage.toFixed(1)}%)
+                            </span>
+                          </p>
+                          <p className="text-xs text-slate-500">
+                            of {history.length.toLocaleString()} assessments
+                          </p>
+                        </div>
+                      </div>
+
                       <div
-                        className={`h-full rounded-full transition-all duration-500 ${stat.accent}`}
-                        style={{
-                          width: `${percentage}%`,
-                          minWidth: value > 0 ? "6px" : "0px",
-                        }}
-                      />
+                        role="progressbar"
+                        aria-label={`${row.title} share of recorded assessments`}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={Number(percentage.toFixed(1))}
+                        className="h-3 overflow-hidden rounded-full bg-slate-100"
+                      >
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${row.color}`}
+                          style={{ width: `${percentage}%` }}
+                        />
+                      </div>
                     </div>
+                  );
+                })}
 
-                    <p className="mt-1.5 text-xs text-gray-400">
-                      {value === 0
-                        ? "No records counted"
-                        : `${percentage.toFixed(0)}% of the highest displayed total`}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+                {history.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    No assessments have been recorded yet.
+                  </p>
+                )}
+              </div>
+            )}
           </section>
 
           <section>
