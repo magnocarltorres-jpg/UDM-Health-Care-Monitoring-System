@@ -35,7 +35,8 @@ function Dashboard({
   onPatientSelect,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [chartMode, setChartMode] = useState("snapshot");
+  const [chartMode, setChartMode] = useState("activity");
+  const [chartRange, setChartRange] = useState(7);
 
   const currentUser = user || {
     name: "Clinic Staff",
@@ -129,6 +130,34 @@ function Dashboard({
       color: "bg-teal-600",
     },
   ];
+
+  const activityCountsByDate = new Map();
+  history.forEach((record) => {
+    const dateKey = record.dateKey || getClinicDateKey(record.date);
+    if (!dateKey) return;
+
+    activityCountsByDate.set(
+      dateKey,
+      (activityCountsByDate.get(dateKey) || 0) + 1,
+    );
+  });
+
+  const activityTrend = Array.from({ length: chartRange }, (_, index) => {
+    const date = new Date(`${today}T12:00:00+08:00`);
+    date.setUTCDate(date.getUTCDate() - (chartRange - index - 1));
+    const dateKey = getClinicDateKey(date);
+
+    return {
+      dateKey,
+      label: formatClinicDate(dateKey, { month: "short", day: "numeric" }),
+      value: activityCountsByDate.get(dateKey) || 0,
+    };
+  });
+  const maxDailyActivity = Math.max(
+    1,
+    ...activityTrend.map((day) => day.value),
+  );
+  const hasActivityInRange = activityTrend.some((day) => day.value > 0);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f8f7] font-sans text-gray-800 lg:flex-row">
@@ -440,8 +469,8 @@ function Dashboard({
                   className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-1"
                 >
                   {[
-                    ["snapshot", "Snapshot"],
                     ["activity", "Activity share"],
+                    ["trend", "Daily activity"],
                   ].map(([mode, label]) => (
                     <button
                       key={mode}
@@ -461,41 +490,7 @@ function Dashboard({
               </div>
             </div>
 
-            {chartMode === "snapshot" ? (
-              <div
-                aria-label="Current clinic metric totals"
-                className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-              >
-                {stats.map((stat) => {
-                  const Icon = stat.icon;
-
-                  return (
-                    <article
-                      key={stat.title}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-green-200 hover:bg-green-50/40"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <p className="text-sm font-medium text-slate-600">
-                          {stat.title}
-                        </p>
-                        <span
-                          className={`rounded-lg p-2 ${stat.iconStyle}`}
-                          aria-hidden="true"
-                        >
-                          <Icon size={18} strokeWidth={1.8} />
-                        </span>
-                      </div>
-                      <p className="mt-4 text-3xl font-bold tracking-tight text-slate-950 tabular-nums">
-                        {stat.value.toLocaleString()}
-                      </p>
-                      <p className="mt-1 text-xs text-slate-500">
-                        {stat.description}
-                      </p>
-                    </article>
-                  );
-                })}
-              </div>
-            ) : (
+            {chartMode === "activity" ? (
               <div
                 aria-label="Share of recorded assessments by date"
                 className="space-y-5"
@@ -559,6 +554,80 @@ function Dashboard({
                 {history.length === 0 && (
                   <p className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600">
                     No assessments have been recorded yet.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div>
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <p className="text-sm text-slate-600">
+                    Recorded assessments by day
+                  </p>
+                  <div
+                    role="group"
+                    aria-label="Daily activity date range"
+                    className="inline-flex w-fit rounded-lg border border-slate-200 bg-slate-50 p-1"
+                  >
+                    {[7, 30].map((days) => (
+                      <button
+                        key={days}
+                        type="button"
+                        aria-pressed={chartRange === days}
+                        onClick={() => setChartRange(days)}
+                        className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                          chartRange === days
+                            ? "bg-white text-green-900 shadow-xs"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        {days} days
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 overflow-x-auto pb-2">
+                  <div
+                    role="img"
+                    aria-label={`Daily assessment counts over the last ${chartRange} days`}
+                    className={`grid h-40 gap-2 ${
+                      chartRange === 30 ? "min-w-[720px]" : ""
+                    }`}
+                    style={{
+                      gridTemplateColumns: `repeat(${chartRange}, minmax(0, 1fr))`,
+                    }}
+                  >
+                    {activityTrend.map((day) => (
+                      <div
+                        key={day.dateKey}
+                        title={`${day.label}: ${day.value.toLocaleString()} assessments`}
+                        className="flex min-w-0 flex-col items-center gap-2"
+                      >
+                        <span className="text-xs font-semibold tabular-nums text-slate-700">
+                          {day.value}
+                        </span>
+                        <div className="flex min-h-0 w-full flex-1 items-end overflow-hidden rounded-md bg-slate-50 px-1 pb-1">
+                          <div
+                            className="w-full rounded-sm bg-green-700 transition-all duration-300"
+                            style={{
+                              height: `${(day.value / maxDailyActivity) * 100}%`,
+                              minHeight: day.value > 0 ? "4px" : "0px",
+                            }}
+                          />
+                        </div>
+                        <span className="whitespace-nowrap text-[10px] text-slate-500">
+                          {chartRange === 30
+                            ? day.dateKey.slice(-2)
+                            : day.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {!hasActivityInRange && (
+                  <p className="mt-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                    No assessments were recorded in the last {chartRange} days.
                   </p>
                 )}
               </div>
