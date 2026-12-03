@@ -153,9 +153,6 @@ function Patients({
               )}
             </div>
 
-            <p className="mt-3 text-xs text-gray-500 sm:text-sm">
-              Search using the patient's name, student number, or patient ID.
-            </p>
           </section>
 
           <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
