@@ -96,7 +96,6 @@ function Dashboard({
       description: "Registered patient records",
       icon: Users,
       iconStyle: "bg-green-50 text-green-800",
-      accent: "bg-green-600",
     },
     {
       title: "Today's Visits",
@@ -104,7 +103,7 @@ function Dashboard({
       description: "Visits recorded today",
       icon: CalendarDays,
       iconStyle: "bg-blue-50 text-blue-700",
-      accent: "bg-blue-600",
+
     },
     {
       title: "Assessments",
@@ -112,7 +111,6 @@ function Dashboard({
       description: "Recorded assessments",
       icon: Activity,
       iconStyle: "bg-amber-50 text-amber-700",
-      accent: "bg-amber-500",
     },
   ];
 
