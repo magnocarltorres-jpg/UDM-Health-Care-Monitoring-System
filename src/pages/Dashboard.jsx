@@ -228,53 +228,63 @@ function Dashboard({
             </p>
           )}
 
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#123b2c] via-[#18513b] to-[#24734c] p-6 text-white shadow-lg shadow-green-950/10 sm:p-8 lg:p-10">
-            <div className="pointer-events-none absolute -right-16 -top-20 h-72 w-72 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -right-4 -top-10 h-52 w-52 rounded-full border border-white/10" />
-            <div className="pointer-events-none absolute -bottom-20 right-40 h-48 w-48 rounded-full bg-white/[0.04]" />
-            <div className="relative flex flex-col justify-between gap-7 md:flex-row md:items-center">
-              <div className="max-w-2xl">
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
+          <section className="relative isolate overflow-hidden rounded-[1.75rem] border border-emerald-950/10 bg-[linear-gradient(115deg,#103b2c_0%,#14533b_52%,#1d704e_100%)] px-6 py-7 text-white shadow-[0_24px_60px_-32px_rgba(9,53,36,0.65)] sm:rounded-[2rem] sm:px-8 sm:py-9 lg:px-11 lg:py-10">
+            <div className="pointer-events-none absolute -right-24 -top-36 h-96 w-96 rounded-full bg-emerald-300/[0.08] blur-3xl" />
+            <div className="pointer-events-none absolute -right-16 -top-24 h-80 w-80 rounded-full border border-white/[0.08]" />
+            <div className="pointer-events-none absolute -right-5 -top-12 h-56 w-56 rounded-full border border-white/[0.08]" />
+            <div className="pointer-events-none absolute -bottom-32 left-[38%] h-72 w-72 rounded-full bg-emerald-200/[0.05]" />
+
+            <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_290px] lg:gap-10">
+              <div className="min-w-0">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.07] px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-50/90 sm:text-[11px]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,0.75)]" />
+                  UDM Health · Clinic dashboard
                 </div>
 
-                <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+                <h2 className="mt-5 max-w-[20ch] text-[clamp(2rem,4vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.045em] text-white [text-wrap:balance]">
                   {getClinicGreeting()}, {currentUser.name}!
                 </h2>
 
-                <p className="mt-3 max-w-xl text-sm leading-7 text-green-50/80 sm:text-base">
+                <p className="mt-4 max-w-xl text-sm leading-7 text-emerald-50/80 sm:text-base">
                   Here's today's clinic overview and activity summary.
                 </p>
 
-                <p className="mt-5 flex items-center gap-2 text-xs font-medium text-green-100/80 sm:text-sm">
-                  <CalendarDays size={16} />
+                <p className="mt-6 inline-flex items-center gap-2.5 rounded-xl border border-white/10 bg-black/[0.08] px-3.5 py-2.5 text-xs font-medium text-emerald-50/90 sm:text-sm">
+                  <CalendarDays
+                    size={17}
+                    strokeWidth={1.8}
+                    className="shrink-0 text-emerald-200"
+                  />
                   {formatCurrentDate()}
                 </p>
               </div>
 
-              <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm sm:p-5 md:min-w-[220px] md:flex-col md:items-center md:justify-center md:gap-3">
-                {currentUser.profileImage ? (
-                  <img
-                    src={currentUser.profileImage}
-                    alt={currentUser.name}
-                    className="h-16 w-16 rounded-full border-[3px] border-white/50 object-cover shadow-lg sm:h-20 sm:w-20"
-                  />
-                ) : (
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-white/30 bg-white/15 text-2xl font-bold text-white shadow-lg sm:h-20 sm:w-20">
-                    {currentUser.name?.charAt(0)?.toUpperCase() || "U"}
-                  </div>
-                )}
+              <div className="flex min-w-0 items-center gap-4 rounded-[1.5rem] border border-white/[0.18] bg-white/[0.09] p-4 shadow-[0_16px_40px_-24px_rgba(0,0,0,0.55)] backdrop-blur-md sm:gap-5 sm:p-5 lg:flex-col lg:gap-4 lg:px-6 lg:py-7 lg:text-center">
+                <div className="shrink-0 rounded-full bg-gradient-to-br from-emerald-100/90 to-white/30 p-[3px] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.55)]">
+                  {currentUser.profileImage ? (
+                    <img
+                      src={currentUser.profileImage}
+                      alt={currentUser.name}
+                      className="h-[4.25rem] w-[4.25rem] rounded-full border-2 border-[#174b37] object-cover sm:h-[4.75rem] sm:w-[4.75rem]"
+                    />
+                  ) : (
+                    <div className="flex h-[4.25rem] w-[4.25rem] items-center justify-center rounded-full border-2 border-[#174b37] bg-emerald-950/35 text-2xl font-semibold text-white sm:h-[4.75rem] sm:w-[4.75rem]">
+                      {currentUser.name?.charAt(0)?.toUpperCase() || "U"}
+                    </div>
+                  )}
+                </div>
 
-                <div className="min-w-0 md:text-center">
-                  <p className="truncate text-sm font-bold text-white">
+                <div className="min-w-0 lg:w-full">
+                  <p className="truncate text-base font-semibold tracking-[-0.02em] text-white">
                     {currentUser.name}
                   </p>
 
-                  <p className="mt-1 text-xs text-green-100">
+                  <p className="mt-1 text-sm text-emerald-50/75">
                     {currentUser.role || "Clinic Staff"}
                   </p>
 
-                  <div className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-300/15 px-2.5 py-1 text-[10px] font-semibold text-emerald-100">
-                    <ShieldCheck size={12} />
+                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-emerald-200/15 bg-emerald-200/[0.12] px-3 py-1.5 text-[10px] font-semibold tracking-wide text-emerald-50 sm:text-[11px]">
+                    <ShieldCheck size={14} strokeWidth={2} />
                     Authorized personnel
                   </div>
                 </div>
